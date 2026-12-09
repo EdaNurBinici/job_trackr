@@ -1,4 +1,7 @@
 ﻿import { Resend } from 'resend';
+// Without a verified sending domain Resend only delivers to the account owner (onboarding@resend.dev).
+// Set EMAIL_FROM (for example "JobTrackr <noreply@your-domain.com>") once a domain is verified.
+const EMAIL_FROM = process.env.EMAIL_FROM || 'JobTrackr <onboarding@resend.dev>';
 export class EmailService {
   private resend: Resend | null = null;
   constructor() {
@@ -20,8 +23,8 @@ export class EmailService {
   async sendReminderEmail(email: string, companyName: string, position: string, reminderDate: Date): Promise<boolean> {
     if (!this.resend) return false;
     try {
-      await this.resend.emails.send({
-        from: 'JobTrackr <onboarding@resend.dev>',
+      const result = await this.resend.emails.send({
+        from: EMAIL_FROM,
         to: email,
         subject: `🔔 Hatırlatma: Yarın ${companyName} Başvurunuzu Takip Edin!`,
         html: `
@@ -74,6 +77,10 @@ export class EmailService {
           </div>
         `,
       });
+      // Resend reports delivery problems in the result instead of throwing
+    if (result.error) {
+      throw new Error(result.error.message);
+    }
       console.log('✓ Reminder email sent to:', email);
       return true;
     } catch (error) {
@@ -84,8 +91,8 @@ export class EmailService {
   async sendPasswordResetEmail(email: string, resetToken: string): Promise<boolean> {
     if (!this.resend) return false;
     try {
-      await this.resend.emails.send({
-        from: 'JobTrackr <onboarding@resend.dev>',
+      const result = await this.resend.emails.send({
+        from: EMAIL_FROM,
         to: email,
         subject: 'JobTrackr - Şifre Sıfırlama',
         html: `
@@ -120,6 +127,10 @@ export class EmailService {
           </div>
         `,
       });
+      // Resend reports delivery problems in the result instead of throwing
+    if (result.error) {
+      throw new Error(result.error.message);
+    }
       console.log('✓ Password reset email sent to:', email);
       return true;
     } catch (error) {
@@ -130,8 +141,8 @@ export class EmailService {
   async sendVerificationEmail(email: string, verificationToken: string): Promise<boolean> {
     if (!this.resend) return false;
     try {
-      await this.resend.emails.send({
-        from: 'JobTrackr <onboarding@resend.dev>',
+      const result = await this.resend.emails.send({
+        from: EMAIL_FROM,
         to: email,
         subject: 'JobTrackr - Email Doğrulama',
         html: `
@@ -164,6 +175,10 @@ export class EmailService {
           </div>
         `,
       });
+      // Resend reports delivery problems in the result instead of throwing
+    if (result.error) {
+      throw new Error(result.error.message);
+    }
       console.log('✓ Verification email sent to:', email);
       return true;
     } catch (error) {
