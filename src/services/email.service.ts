@@ -1,7 +1,7 @@
 ﻿import { Resend } from 'resend';
 // Without a verified sending domain Resend only delivers to the account owner (onboarding@resend.dev).
 // Set EMAIL_FROM (for example "JobTrackr <noreply@your-domain.com>") once a domain is verified.
-const EMAIL_FROM = process.env.EMAIL_FROM || 'JobTrackr <onboarding@resend.dev>';
+const emailFrom = () => (process.env.EMAIL_FROM || '').trim() || 'JobTrackr <onboarding@resend.dev>';
 export class EmailService {
   private resend: Resend | null = null;
   constructor() {
@@ -12,7 +12,7 @@ export class EmailService {
     if (apiKey) {
       try {
         this.resend = new Resend(apiKey);
-        console.log('✓ Email service initialized (Resend)');
+        console.log('✓ Email service initialized (Resend), sender: ' + emailFrom());
       } catch (error) {
         console.error('✗ Email initialization failed:', error);
       }
@@ -24,7 +24,7 @@ export class EmailService {
     if (!this.resend) return false;
     try {
       const result = await this.resend.emails.send({
-        from: EMAIL_FROM,
+        from: emailFrom(),
         to: email,
         subject: `🔔 Hatırlatma: Yarın ${companyName} Başvurunuzu Takip Edin!`,
         html: `
@@ -92,7 +92,7 @@ export class EmailService {
     if (!this.resend) return false;
     try {
       const result = await this.resend.emails.send({
-        from: EMAIL_FROM,
+        from: emailFrom(),
         to: email,
         subject: 'JobTrackr - Şifre Sıfırlama',
         html: `
@@ -142,7 +142,7 @@ export class EmailService {
     if (!this.resend) return false;
     try {
       const result = await this.resend.emails.send({
-        from: EMAIL_FROM,
+        from: emailFrom(),
         to: email,
         subject: 'JobTrackr - Email Doğrulama',
         html: `
