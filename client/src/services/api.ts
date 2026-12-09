@@ -19,6 +19,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Oturum suresi dolmus ya da gecersiz token: sayfalar bos/0 gostermek yerine kullaniciyi girise yonlendir.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const url: string = error.config?.url || '';
+    const isAuthCall = url.startsWith('/auth/');
+    if (error.response?.status === 401 && !isAuthCall && localStorage.getItem('token')) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      sessionStorage.setItem('sessionExpired', '1');
+      if (window.location.pathname !== '/login') {
+        window.location.assign('/login');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const authApi = {
   register: (email: string, password: string) =>
     api.post<{ data: AuthResponse }>('/auth/register', { email, password }),

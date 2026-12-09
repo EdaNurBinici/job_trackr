@@ -10,6 +10,11 @@ export const Login = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [sessionExpired] = useState(() => {
+    const expired = sessionStorage.getItem('sessionExpired') === '1';
+    sessionStorage.removeItem('sessionExpired');
+    return expired;
+  });
   const navigate = useNavigate();
   const { login } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -54,6 +59,15 @@ export const Login = () => {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-700 p-6 sm:p-8">
           <h3 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-6">Giriş Yap</h3>
 
+          {sessionExpired && !error && (
+            <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-lg">
+              <p className="text-sm text-amber-800 dark:text-amber-200">
+                {localStorage.getItem('language') === 'en'
+                  ? 'Your session has expired. Please sign in again.'
+                  : 'Oturum süreniz doldu. Lütfen tekrar giriş yapın.'}
+              </p>
+            </div>
+          )}
           {error && (
             <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg">
               <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
