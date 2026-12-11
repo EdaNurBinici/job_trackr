@@ -8,7 +8,7 @@ const poolConfig: PoolConfig = process.env.DATABASE_URL
       ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
       max: 20,
       idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: process.env.NODE_ENV === 'production' ? 10000 : 2000, // Neon cold start için daha uzun
+      connectionTimeoutMillis: process.env.NODE_ENV === 'production' ? 20000 : 2000, // Neon cold start için daha uzun
     }
   : {
       host: process.env.DATABASE_HOST || 'localhost',
@@ -21,10 +21,23 @@ const poolConfig: PoolConfig = process.env.DATABASE_URL
       connectionTimeoutMillis: 2000,
     };
 export const pool = new Pool(poolConfig);
+// An idle connection can be dropped when the database suspends; the pool replaces it,
+// so this must not take the server down.
 pool.on('error', (err) => {
   console.error('Unexpected error on idle client', err);
-  process.exit(-1);
 });
+
+// Waking a suspended database (Neon free tier) can make the first connection fail.
+// A connect timeout means the query was never sent, so it is safe to retry once.
+const runQuery = pool.query.bind(pool) as (...args: any[]) => any;
+(pool as any).query = (...args: any[]) => {
+  if (typeof args[args.length - 1] === 'function') return runQuery(...args);
+  return runQuery(...args).catch((err: Error) => {
+    if (!/connection timeout|timeout exceeded when trying to connect/i.test(err.message)) throw err;
+    console.warn('Database connection timed out, retrying once');
+    return runQuery(...args);
+  });
+};
 export async function testConnection(): Promise<void> {
   try {
     const client = await pool.connect();
