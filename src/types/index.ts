@@ -19,6 +19,8 @@ export interface Application {
   notes?: string;
   sourceLink?: string;
   reminderDate?: Date;
+  cvFileId?: string | null;
+  cvFileName?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -52,6 +54,7 @@ export interface CreateApplicationDTO {
   notes?: string;
   sourceLink?: string;
   reminderDate?: string;
+  cvFileId?: string | null;
 }
 export interface UpdateApplicationDTO {
   companyName?: string;
@@ -63,6 +66,7 @@ export interface UpdateApplicationDTO {
   notes?: string;
   sourceLink?: string;
   reminderDate?: string;
+  cvFileId?: string | null;
 }
 export interface ApplicationFilters {
   search?: string;

@@ -16,6 +16,8 @@ export interface Application {
   jobDescription?: string;
   notes?: string;
   reminderDate?: string;
+  cvFileId?: string | null;
+  cvFileName?: string | null;
   createdAt: string;
   updatedAt: string;
 }

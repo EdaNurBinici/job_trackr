@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { applicationsApi } from '../services/api';
+import { applicationsApi, cvApi } from '../services/api';
 import type { ApplicationStatus } from '../types';
 import Icon from '../components/Icon';
 export const ApplicationForm = () => {
@@ -17,7 +17,15 @@ export const ApplicationForm = () => {
     jobDescription: '',
     notes: '',
     reminderDate: '',
+    cvFileId: '',
   });
+  const [cvFiles, setCvFiles] = useState<{ id: string; fileName: string }[]>([]);
+
+  useEffect(() => {
+    cvApi.getUserCVs()
+      .then((res) => setCvFiles(res.data.data || []))
+      .catch((err) => console.error('Failed to load CV files:', err));
+  }, []);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   useEffect(() => {
@@ -45,6 +53,7 @@ export const ApplicationForm = () => {
         jobDescription: app.jobDescription || '',
         notes: app.notes || '',
         reminderDate: app.reminderDate || '',
+        cvFileId: app.cvFileId || '',
       });
     } catch (error) {
       console.error('Failed to load application:', error);
@@ -73,6 +82,9 @@ export const ApplicationForm = () => {
       if (formData.reminderDate) {
         submitData.reminderDate = formData.reminderDate;
       }
+      // null clears a previously selected CV
+      submitData.cvFileId = formData.cvFileId || null;
+
       if (isEdit) {
         await applicationsApi.update(id!, submitData);
       } else {
@@ -231,6 +243,27 @@ export const ApplicationForm = () => {
             </div>
           </div>
           {}
+          <div>
+            <label htmlFor="cvFileId" className="field-label">
+              Kullanılan CV
+            </label>
+            <select
+              id="cvFileId"
+              name="cvFileId"
+              value={formData.cvFileId}
+              onChange={handleChange}
+              className="input-field"
+            >
+              <option value="">Seçilmedi</option>
+              {cvFiles.map((cv) => (
+                <option key={cv.id} value={cv.id}>{cv.fileName}</option>
+              ))}
+            </select>
+            {cvFiles.length === 0 && (
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Seçebilmek için önce CV Yönetimi sayfasından bir CV yükleyin.</p>
+            )}
+          </div>
+
           <div>
             <label htmlFor="jobDescription" className="field-label">
               İş Açıklaması

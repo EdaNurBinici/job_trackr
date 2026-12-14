@@ -146,6 +146,9 @@ export const ApplicationList = () => {
                     </td>
                     <td className="px-4 py-4">
                       <div className="max-w-[360px] line-clamp-2 text-sm text-gray-900 dark:text-gray-300" title={app.position}>{app.position}</div>
+                      {app.cvFileName && (
+                        <div className="max-w-[360px] truncate text-xs text-gray-500 dark:text-gray-400 mt-1" title={app.cvFileName}>CV: {app.cvFileName}</div>
+                      )}
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap">
                       <span className={`badge ${

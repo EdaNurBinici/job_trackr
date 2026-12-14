@@ -1,5 +1,6 @@
 ﻿import { ApplicationModel } from '../models';
 import { Application, CreateApplicationDTO, UpdateApplicationDTO, ApplicationFilters, PaginatedResult, ApplicationStatus } from '../types';
+import { CVFileModel } from '../models/cvFile.model';
 import { AuditService } from './audit.service';
 import { FileService } from './file.service';
 import { withTransaction } from '../config/database';
@@ -35,8 +36,19 @@ export class ApplicationService {
       throw new Error('Invalid date format. Use ISO 8601 format (YYYY-MM-DD)');
     }
   }
+  // A user may only link their own CV
+  private static async validateCvOwnership(userId: string, cvFileId?: string | null): Promise<void> {
+    if (!cvFileId) return;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cvFileId);
+    const cv = isUuid ? await CVFileModel.findById(cvFileId) : null;
+    if (!cv || cv.userId !== userId) {
+      throw new Error('Invalid CV selection');
+    }
+  }
+
   static async create(userId: string, data: CreateApplicationDTO): Promise<Application> {
     this.validateCreateData(data);
+    await this.validateCvOwnership(userId, data.cvFileId);
     const application = await ApplicationModel.create(userId, data);
     await AuditService.logCreate(userId, 'application', application.id, application);
     return application;
@@ -80,6 +92,8 @@ export class ApplicationService {
     if (!beforeData) {
       throw new Error('Application not found');
     }
+    await this.validateCvOwnership(userId, data.cvFileId);
+
     const application = await ApplicationModel.update(userId, applicationId, data);
     if (!application) {
       throw new Error('Application not found');

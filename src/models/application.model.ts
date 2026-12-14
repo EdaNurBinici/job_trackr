@@ -4,9 +4,9 @@ export class ApplicationModel {
   static async create(userId: string, data: CreateApplicationDTO): Promise<Application> {
     const query = `
       INSERT INTO applications (
-        user_id, company_name, position, status, application_date, location, job_description, notes, source_link, reminder_date
+        user_id, company_name, position, status, application_date, location, job_description, notes, source_link, reminder_date, cv_file_id
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
       RETURNING 
         id, 
         user_id AS "userId", 
@@ -20,7 +20,9 @@ export class ApplicationModel {
         source_link AS "sourceLink", 
         reminder_date AS "reminderDate", 
         created_at AS "createdAt", 
-        updated_at AS "updatedAt"
+        updated_at AS "updatedAt",
+        cv_file_id AS "cvFileId",
+        (SELECT file_name FROM cv_files WHERE cv_files.id = applications.cv_file_id) AS "cvFileName"
     `;
     const values = [
       userId,
@@ -32,7 +34,8 @@ export class ApplicationModel {
       data.jobDescription || null,
       data.notes || null,
       data.sourceLink || null,
-      data.reminderDate || null
+      data.reminderDate || null,
+      data.cvFileId || null
     ];
     const result = await pool.query(query, values);
     return result.rows[0];
@@ -52,7 +55,9 @@ export class ApplicationModel {
         source_link AS "sourceLink", 
         reminder_date AS "reminderDate", 
         created_at AS "createdAt", 
-        updated_at AS "updatedAt"
+        updated_at AS "updatedAt",
+        cv_file_id AS "cvFileId",
+        (SELECT file_name FROM cv_files WHERE cv_files.id = applications.cv_file_id) AS "cvFileName"
       FROM applications
       WHERE id = $1 AND user_id = $2
     `;
@@ -108,7 +113,9 @@ export class ApplicationModel {
         source_link AS "sourceLink", 
         reminder_date AS "reminderDate", 
         created_at AS "createdAt", 
-        updated_at AS "updatedAt"
+        updated_at AS "updatedAt",
+        cv_file_id AS "cvFileId",
+        (SELECT file_name FROM cv_files WHERE cv_files.id = applications.cv_file_id) AS "cvFileName"
       FROM applications
       WHERE ${whereClause}
       ${sortClause}
@@ -163,6 +170,11 @@ export class ApplicationModel {
       fields.push(`reminder_date = $${paramCount++}`);
       values.push(data.reminderDate);
     }
+    if (data.cvFileId !== undefined) {
+      fields.push(`cv_file_id = $${paramCount++}`);
+      values.push(data.cvFileId || null);
+    }
+
     if (fields.length === 0) {
       return this.findById(userId, applicationId);
     }
@@ -185,7 +197,9 @@ export class ApplicationModel {
         source_link AS "sourceLink", 
         reminder_date AS "reminderDate", 
         created_at AS "createdAt", 
-        updated_at AS "updatedAt"
+        updated_at AS "updatedAt",
+        cv_file_id AS "cvFileId",
+        (SELECT file_name FROM cv_files WHERE cv_files.id = applications.cv_file_id) AS "cvFileName"
     `;
     const result = await pool.query(query, values);
     return result.rows[0] || null;
@@ -218,7 +232,9 @@ export class ApplicationModel {
         source_link AS "sourceLink", 
         reminder_date AS "reminderDate", 
         created_at AS "createdAt", 
-        updated_at AS "updatedAt"
+        updated_at AS "updatedAt",
+        cv_file_id AS "cvFileId",
+        (SELECT file_name FROM cv_files WHERE cv_files.id = applications.cv_file_id) AS "cvFileName"
     `;
     const result = await pool.query(query, [status, applicationId, userId]);
     return result.rows[0] || null;
@@ -246,7 +262,9 @@ export class ApplicationModel {
         source_link AS "sourceLink", 
         reminder_date AS "reminderDate", 
         created_at AS "createdAt", 
-        updated_at AS "updatedAt"
+        updated_at AS "updatedAt",
+        cv_file_id AS "cvFileId",
+        (SELECT file_name FROM cv_files WHERE cv_files.id = applications.cv_file_id) AS "cvFileName"
       FROM applications
       WHERE user_id = $1 AND created_at >= NOW() - INTERVAL '1 day' * $2
       ORDER BY created_at DESC

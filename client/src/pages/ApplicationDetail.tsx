@@ -15,6 +15,11 @@ export const ApplicationDetail = () => {
     loadApplication();
     loadCVFiles();
   }, [id]);
+
+  // Preselect the CV used for this application in the fit score analysis
+  useEffect(() => {
+    if (application?.cvFileId) setSelectedCvId(application.cvFileId);
+  }, [application, cvFiles]);
   const loadApplication = async () => {
     try {
       const response = await applicationsApi.getById(id!);
@@ -102,6 +107,10 @@ export const ApplicationDetail = () => {
           <div className="flex border-b border-gray-200 dark:border-gray-700 pb-3">
             <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="calendar" className="w-[1.1em] h-[1.1em] mr-1.5" />Başvuru Tarihi:</span>
             <span className="text-gray-900 dark:text-white">{new Date(application.applicationDate).toLocaleDateString('tr-TR')}</span>
+          </div>
+          <div className="flex border-b border-gray-200 dark:border-gray-700 pb-3">
+            <span className="font-medium text-gray-700 dark:text-gray-300 w-40 shrink-0"><Icon name="doc" className="w-[1.1em] h-[1.1em] mr-1.5" />Kullanılan CV:</span>
+            <span className="text-gray-900 dark:text-white break-all">{application.cvFileName || 'Seçilmedi'}</span>
           </div>
           {application.location && (
             <div className="flex border-b border-gray-200 dark:border-gray-700 pb-3">
