@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
+import api, { applicationsApi } from '../services/api';
+import type { Application } from '../types';
 import Icon from '../components/Icon';
 import { useLanguage } from '../context/LanguageContext';
 interface CVFile {
@@ -13,6 +14,8 @@ export default function CoverLetterGenerator() {
   const [cvFiles, setCvFiles] = useState<CVFile[]>([]);
   const [hiddenCvs, setHiddenCvs] = useState<string[]>([]);
   const [selectedCVId, setSelectedCVId] = useState('');
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [selectedAppId, setSelectedAppId] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [position, setPosition] = useState('');
   const [jobDescription, setJobDescription] = useState('');
@@ -26,7 +29,22 @@ export default function CoverLetterGenerator() {
   const [coverLetterId, setCoverLetterId] = useState('');
   useEffect(() => {
     loadCVs();
+    applicationsApi.getAll({ pageSize: 100 })
+      .then((res) => setApplications(res.data.data || []))
+      .catch((err) => console.error('Failed to load applications:', err));
   }, []);
+  // Fills the form from a saved application so nothing is typed by hand.
+  const handleSelectApplication = (id: string) => {
+    setSelectedAppId(id);
+    const app = applications.find((a) => a.id === id);
+    if (!app) return;
+    setCompanyName(app.companyName);
+    setPosition(app.position);
+    setJobDescription(app.jobDescription || '');
+    if (app.cvFileId && cvFiles.some((cv) => cv.id === app.cvFileId)) setSelectedCVId(app.cvFileId);
+    setError('');
+    setSuccess('');
+  };
   // Arayüz dili değişince ön yazı dili de onu takip etsin (kullanıcı sonradan değiştirebilir)
   useEffect(() => {
     setLanguage(uiLanguage);
@@ -145,6 +163,27 @@ export default function CoverLetterGenerator() {
               </p>
             )}
           </div>
+          {applications.length > 0 && (
+            <div className="mb-5">
+              <label className="block mb-2 font-bold text-gray-900 dark:text-white">
+                {tx('Kayıtlı Başvurudan Seç (Opsiyonel)', 'Pick a Saved Application (optional)')}
+              </label>
+              <select
+                value={selectedAppId}
+                onChange={(e) => handleSelectApplication(e.target.value)}
+                disabled={generating}
+                className="w-full px-4 py-2.5 text-base rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white disabled:opacity-50"
+              >
+                <option value="">{tx('-- Elle yazacağım --', '-- I will type it myself --')}</option>
+                {applications.map((app) => (
+                  <option key={app.id} value={app.id}>
+                    {app.companyName} · {app.position}
+                    {!app.jobDescription && tx(' (ilan açıklaması yok)', ' (no job description)')}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {}
           <div className="mb-5">
             <label className="block mb-2 font-bold text-gray-900 dark:text-white">
