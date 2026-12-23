@@ -12,24 +12,32 @@ export const ApplicationList = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | ''>('');
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const pageSize = 10;
   const [error, setError] = useState('');
   useEffect(() => {
     const statusFromUrl = searchParams.get('status');
     if (statusFromUrl) {
       setStatusFilter(statusFromUrl as ApplicationStatus);
+      setPage(1);
     }
   }, [searchParams]);
   useEffect(() => {
     loadApplications();
-  }, [search, statusFilter]);
+  }, [search, statusFilter, page]);
   const loadApplications = async () => {
     try {
       setError('');
-      const params: any = {};
+      const params: any = { page, pageSize };
       if (search) params.search = search;
       if (statusFilter) params.status = statusFilter;
       const response = await applicationsApi.getAll(params);
       setApplications(response.data.data);
+      const pages = (response.data as { pagination?: { totalPages: number } }).pagination?.totalPages || 1;
+      setTotalPages(pages);
+      // Deleting the last row of the last page would leave an empty page
+      if (page > pages) setPage(pages);
     } catch (error: any) {
       console.error('Failed to load applications:', error);
       setError(error.response?.data?.message || error.message || 'Failed to load applications');
@@ -80,7 +88,10 @@ export const ApplicationList = () => {
             type="text"
             placeholder={tx('Şirket veya pozisyon ara...', 'Search company or position...')}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="flex-1 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
           />
           <select
@@ -88,6 +99,7 @@ export const ApplicationList = () => {
             onChange={(e) => {
               const newStatus = e.target.value as ApplicationStatus | '';
               setStatusFilter(newStatus);
+              setPage(1);
               if (newStatus) {
                 setSearchParams({ status: newStatus });
               } else {
@@ -124,6 +136,7 @@ export const ApplicationList = () => {
             <table className="w-full">
               <thead className="bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                 <tr>
+                  <th className="w-px pl-4 pr-0 py-3 text-left text-xs font-medium text-gray-400 dark:text-gray-500">#</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     {tx('Şirket', 'Company')}
                   </th>
@@ -142,8 +155,11 @@ export const ApplicationList = () => {
                 </tr>
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {applications.map((app) => (
+                {applications.map((app, index) => (
                   <tr key={app.id} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <td className="w-px pl-4 pr-0 py-4 text-xs tabular-nums text-gray-400 dark:text-gray-500">
+                      {(page - 1) * pageSize + index + 1}
+                    </td>
                     <td className="px-4 py-4 whitespace-nowrap">
                       <div className="max-w-[240px] truncate font-medium text-gray-900 dark:text-white" title={app.companyName}>{app.companyName}</div>
                     </td>
@@ -203,6 +219,24 @@ export const ApplicationList = () => {
               </tbody>
             </table>
           </div>
+          {totalPages > 1 && (
+            <div className="flex justify-center flex-wrap gap-1 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setPage(n)}
+                  aria-current={n === page ? 'page' : undefined}
+                  className={`min-w-8 px-2 py-1 rounded-lg text-sm font-medium transition-colors ${
+                    n === page
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -14,6 +14,7 @@ export interface Application {
   applicationDate: string;
   location?: string;
   jobDescription?: string;
+  sourceLink?: string;
   notes?: string;
   reminderDate?: string;
   cvFileId?: string | null;
