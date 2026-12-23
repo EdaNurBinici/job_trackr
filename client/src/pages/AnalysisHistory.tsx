@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+import { useLanguage } from '../context/LanguageContext';
+import { useState, useEffect } from 'react';
 import api from '../services/api';
 import Icon from '../components/Icon';
 interface Analysis {
@@ -20,6 +21,7 @@ interface AnalysisDetail {
 }
 export default function AnalysisHistory() {
   const [analyses, setAnalyses] = useState<Analysis[]>([]);
+  const { tx, locale } = useLanguage();
   const [selectedAnalysis, setSelectedAnalysis] = useState<AnalysisDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -39,7 +41,7 @@ export default function AnalysisHistory() {
       setAnalyses(response.data.data);
       setError('');
     } catch (err: any) {
-      setError('Analiz geçmişi yüklenemedi');
+      setError(tx('Analiz geçmişi yüklenemedi', 'Could not load your analysis history'));
     } finally {
       setLoading(false);
     }
@@ -53,11 +55,11 @@ export default function AnalysisHistory() {
       const response = await api.get(`/cv-analysis/${analysisId}`);
       setSelectedAnalysis(response.data.data);
     } catch (err: any) {
-      setError('Analiz detayı yüklenemedi');
+      setError(tx('Analiz detayı yüklenemedi', 'Could not load the analysis'));
     }
   };
   const handleDelete = async (analysisId: string) => {
-    if (!confirm('Bu analizi silmek istediğinize emin misiniz?')) {
+    if (!confirm(tx('Bu analizi silmek istediğinize emin misiniz?', 'Are you sure you want to delete this analysis?'))) {
       return;
     }
     try {
@@ -67,7 +69,7 @@ export default function AnalysisHistory() {
         setSelectedAnalysis(null);
       }
     } catch (err: any) {
-      setError('Analiz silinemedi');
+      setError(tx('Analiz silinemedi', 'Could not delete the analysis'));
     }
   };
   const getScoreColor = (score: number) => {
@@ -79,8 +81,8 @@ export default function AnalysisHistory() {
     <div className="space-y-6">
       {}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white"><Icon name="library" className="w-[1.1em] h-[1.1em] mr-1.5" />Analiz Geçmişi</h1>
-        <p className="mt-1 text-gray-600 dark:text-gray-400">Geçmiş CV analizlerinizi görüntüleyin</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white"><Icon name="library" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Analiz Geçmişi', 'Analysis History')}</h1>
+        <p className="mt-1 text-gray-600 dark:text-gray-400">{tx('Geçmiş CV analizlerinizi görüntüleyin', 'View your past CV analyses')}</p>
       </div>
       {error && (
         <div className="p-4 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 rounded-lg border border-red-300 dark:border-red-800">
@@ -90,7 +92,7 @@ export default function AnalysisHistory() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {}
         <div className="space-y-4">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Analizler ({analyses.length})</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{tx('Analizler', 'Analyses')} ({analyses.length})</h2>
           {loading ? (
             <div className="flex items-center justify-center h-32">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -100,7 +102,7 @@ export default function AnalysisHistory() {
               <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-3xl"><Icon name="chart" /></span>
               </div>
-              <p className="text-gray-600 dark:text-gray-400">Henüz analiz yapmadınız.</p>
+              <p className="text-gray-600 dark:text-gray-400">{tx('Henüz analiz yapmadınız.', 'You have not run an analysis yet.')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -124,7 +126,7 @@ export default function AnalysisHistory() {
                         {analysis.matchScore}
                       </div>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-                        <Icon name="calendar" className="w-[1.1em] h-[1.1em] mr-1.5" />{new Date(analysis.createdAt).toLocaleDateString('tr-TR')}
+                        <Icon name="calendar" className="w-[1.1em] h-[1.1em] mr-1.5" />{new Date(analysis.createdAt).toLocaleDateString(locale)}
                       </p>
                       {analysis.jobUrl && (
                         <p className="text-xs text-gray-500 dark:text-gray-500 break-all">
@@ -139,7 +141,7 @@ export default function AnalysisHistory() {
                       }}
                       className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors text-sm font-medium"
                     >
-                      Sil
+                      {tx('Sil', 'Delete')}
                     </button>
                   </div>
                 </div>
@@ -167,13 +169,13 @@ export default function AnalysisHistory() {
         </div>
         {}
         <div className="space-y-4">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Detaylar</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{tx('Detaylar', 'Details')}</h2>
           {!selectedAnalysis ? (
             <div className="card p-12 text-center">
               <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-3xl"><Icon name="eye" /></span>
               </div>
-              <p className="text-gray-600 dark:text-gray-400">Detayları görmek için bir analiz seçin</p>
+              <p className="text-gray-600 dark:text-gray-400">{tx('Detayları görmek için bir analiz seçin', 'Select an analysis to see its details')}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -188,11 +190,11 @@ export default function AnalysisHistory() {
                 >
                   {selectedAnalysis.matchScore} / 100
                 </div>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">Uyum Skoru</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">{tx('Uyum Skoru', 'Match Score')}</p>
               </div>
               {}
               <div className="card p-5">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3"><Icon name="clipboard" className="w-[1.1em] h-[1.1em] mr-1.5" />İş İlanı</h3>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3"><Icon name="clipboard" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('İş İlanı', 'Job Posting')}</h3>
                 <p className="max-h-40 overflow-auto text-sm text-gray-600 dark:text-gray-400 whitespace-pre-wrap mb-3">
                   {selectedAnalysis.jobDescription}
                 </p>
@@ -203,14 +205,14 @@ export default function AnalysisHistory() {
                     rel="noopener noreferrer"
                     className="text-blue-600 dark:text-blue-400 hover:underline text-sm inline-flex items-center"
                   >
-                    <Icon name="link" className="w-[1.1em] h-[1.1em] mr-1.5" />İlanı Görüntüle
+                    <Icon name="link" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('İlanı Görüntüle', 'View Posting')}
                   </a>
                 )}
               </div>
               {}
               {selectedAnalysis.missingSkills.length > 0 && (
                 <div className="card p-5">
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3"><Icon name="x" className="w-[1.1em] h-[1.1em] mr-1.5" />Eksik Beceriler</h3>
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3"><Icon name="x" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Eksik Beceriler', 'Missing Skills')}</h3>
                   <div className="flex flex-wrap gap-2">
                     {selectedAnalysis.missingSkills.map((skill, index) => (
                       <span
@@ -226,7 +228,7 @@ export default function AnalysisHistory() {
               {}
               {selectedAnalysis.recommendations.length > 0 && (
                 <div className="card p-5">
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3"><Icon name="lightbulb" className="w-[1.1em] h-[1.1em] mr-1.5" />Öneriler</h3>
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3"><Icon name="lightbulb" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Öneriler', 'Recommendations')}</h3>
                   <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
                     {selectedAnalysis.recommendations.map((rec, index) => (
                       <li key={index} className="flex items-start">

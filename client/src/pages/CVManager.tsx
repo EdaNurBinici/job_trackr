@@ -1,10 +1,12 @@
-﻿import { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import CVList from '../components/CVList';
 import api from '../services/api';
 import Icon from '../components/Icon';
 export default function CVManager() {
   const { user } = useAuth();
+  const { tx } = useLanguage();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -13,12 +15,12 @@ export default function CVManager() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      setError('Dosya boyutu 10MB\'dan küçük olmalıdır');
+      setError(tx('Dosya boyutu 10MB\'dan küçük olmalıdır', 'The file must be smaller than 10MB'));
       return;
     }
     const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/png', 'image/jpeg'];
     if (!allowedTypes.includes(file.type)) {
-      setError('Sadece PDF, DOCX, PNG ve JPG dosyaları yüklenebilir');
+      setError(tx('Sadece PDF, DOCX, PNG ve JPG dosyaları yüklenebilir', 'Only PDF, DOCX, PNG and JPG files can be uploaded'));
       return;
     }
     try {
@@ -32,11 +34,11 @@ export default function CVManager() {
           'Content-Type': 'multipart/form-data',
         },
       });
-      setSuccess('CV başarıyla yüklendi!');
+      setSuccess(tx('CV başarıyla yüklendi!', 'CV uploaded!'));
       setRefreshTrigger(prev => prev + 1);
       e.target.value = '';
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || 'CV yüklenemedi');
+      setError(err.response?.data?.error?.message || tx('CV yüklenemedi', 'Could not upload the CV'));
     } finally {
       setUploading(false);
     }
@@ -45,8 +47,8 @@ export default function CVManager() {
     <div className="space-y-6">
       {}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white"><Icon name="doc" className="w-[1.1em] h-[1.1em] mr-1.5" />CV Yönetimi</h1>
-        <p className="mt-1 text-gray-600 dark:text-gray-400">Hoş geldiniz, {user?.email}!</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white"><Icon name="doc" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('CV Yönetimi', 'My CVs')}</h1>
+        <p className="mt-1 text-gray-600 dark:text-gray-400">{tx('Hoş geldiniz', 'Welcome')}, {user?.email}!</p>
       </div>
       {}
       <div className="card p-6 border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50">
@@ -55,9 +57,9 @@ export default function CVManager() {
             <span className="text-2xl"><Icon name="upload" /></span>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Yeni CV Yükle</h2>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">{tx('Yeni CV Yükle', 'Upload a New CV')}</h2>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Maksimum dosya boyutu: 10MB | İzin verilen formatlar: PDF, DOCX, PNG, JPG
+              {tx('Maksimum dosya boyutu: 10MB | İzin verilen formatlar: PDF, DOCX, PNG, JPG', 'Maximum file size: 10MB | Allowed formats: PDF, DOCX, PNG, JPG')}
             </p>
           </div>
         </div>
@@ -73,7 +75,7 @@ export default function CVManager() {
         {uploading && (
           <div className="mt-4 flex items-center space-x-2 text-blue-600 dark:text-blue-400">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600 dark:border-blue-400"></div>
-            <span className="text-sm font-medium">Yükleniyor...</span>
+            <span className="text-sm font-medium">{tx('Yükleniyor...', 'Uploading...')}</span>
           </div>
         )}
       </div>
@@ -92,7 +94,7 @@ export default function CVManager() {
       )}
       {}
       <div>
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">CV Listesi ({refreshTrigger >= 0 ? '' : ''})</h2>
+        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{tx('CV Listesi', 'CV List')} </h2>
         <CVList refreshTrigger={refreshTrigger} />
       </div>
     </div>

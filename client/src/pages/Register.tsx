@@ -1,3 +1,4 @@
+import { useLanguage } from '../context/LanguageContext';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -16,6 +17,7 @@ export const Register = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { tx } = useLanguage();
   const passwordValidation = validatePassword(password);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -23,12 +25,12 @@ export const Register = () => {
     setError('');
 
     if (password !== confirmPassword) {
-      setError('Şifreler eşleşmiyor');
+      setError(tx('Şifreler eşleşmiyor', 'Passwords do not match'));
       return;
     }
 
     if (!passwordValidation.isValid) {
-      setError('Şifre güvenlik kurallarını karşılamıyor');
+      setError(tx('Şifre güvenlik kurallarını karşılamıyor', 'The password does not meet the security rules'));
       return;
     }
 
@@ -38,7 +40,7 @@ export const Register = () => {
       await register(email, password);
       navigate('/dashboard');
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || 'Kayıt başarısız');
+      setError(err.response?.data?.error?.message || tx('Kayıt başarısız', 'Sign-up failed'));
     } finally {
       setLoading(false);
     }
@@ -62,11 +64,11 @@ export const Register = () => {
           <h2 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">
             JobTrackr
           </h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">Kariyerinizi bir üst seviyeye taşıyın</p>
+          <p className="mt-2 text-gray-600 dark:text-gray-400">{tx('Kariyerinizi bir üst seviyeye taşıyın', 'Take your career to the next level')}</p>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-700 p-8">
-          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Hesap Oluştur</h3>
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">{tx('Hesap Oluştur', 'Create Account')}</h3>
 
           {error && (
             <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg">
@@ -77,7 +79,7 @@ export const Register = () => {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                E-posta
+                {tx('E-posta', 'Email')}
               </label>
               <input
                 id="email"
@@ -92,7 +94,7 @@ export const Register = () => {
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Şifre
+                {tx('Şifre', 'Password')}
               </label>
               <div className="relative">
                 <input
@@ -116,7 +118,7 @@ export const Register = () => {
               {password && (
                 <div className="mt-2">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-gray-600">Şifre Gücü:</span>
+                    <span className="text-xs text-gray-600">{tx('Şifre Gücü:', 'Password strength:')}</span>
                     <span className={`text-xs font-medium ${
                       passwordValidation.strength === 'strong' ? 'text-green-600' :
                       passwordValidation.strength === 'medium' ? 'text-yellow-600' :
@@ -141,7 +143,7 @@ export const Register = () => {
 
               {password && !passwordValidation.isValid && (
                 <div className="mt-2 p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs font-medium text-gray-700 mb-2">Şifre gereksinimleri:</p>
+                  <p className="text-xs font-medium text-gray-700 mb-2">{tx('Şifre gereksinimleri:', 'Password requirements:')}</p>
                   <ul className="space-y-1">
                     {passwordValidation.errors.map((passwordError, index) => (
                       <li key={index} className="text-xs text-red-600 flex items-center">
@@ -156,7 +158,7 @@ export const Register = () => {
 
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Şifre Tekrar
+                {tx('Şifre Tekrar', 'Confirm Password')}
               </label>
               <input
                 id="confirmPassword"
@@ -180,10 +182,10 @@ export const Register = () => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Hesap oluşturuluyor...
+                  {tx('Hesap oluşturuluyor...', 'Creating account...')}
                 </span>
               ) : (
-                'Kayıt Ol'
+                tx('Kayıt Ol', 'Sign Up')
               )}
             </button>
           </form>
@@ -194,7 +196,7 @@ export const Register = () => {
                 <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">veya</span>
+                <span className="px-2 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">{tx('veya', 'or')}</span>
               </div>
             </div>
           </div>
@@ -212,14 +214,14 @@ export const Register = () => {
               <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
             </svg>
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Google ile Kayıt Ol</span>
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{tx('Google ile Kayıt Ol', 'Sign up with Google')}</span>
           </button>
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Zaten hesabınız var mı?{' '}
+              {tx('Zaten hesabınız var mı?', 'Already have an account?')}{' '}
               <Link to="/login" className="font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
-                Giriş Yap
+                {tx('Giriş Yap', 'Sign In')}
               </Link>
             </p>
           </div>
@@ -227,15 +229,15 @@ export const Register = () => {
         <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-4 text-center">
           <div className="p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-xl shadow-card border border-gray-100 dark:border-gray-700">
             <div className="text-2xl sm:text-3xl mb-1"><Icon name="target" /></div>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium">Kolay Takip</p>
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium">{tx('Kolay Takip', 'Easy Tracking')}</p>
           </div>
           <div className="p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-xl shadow-card border border-gray-100 dark:border-gray-700">
             <div className="text-2xl sm:text-3xl mb-1"><Icon name="bot" /></div>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium">AI Analiz</p>
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium">{tx('AI Analiz', 'AI Analysis')}</p>
           </div>
           <div className="p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-xl shadow-card border border-gray-100 dark:border-gray-700">
             <div className="text-2xl sm:text-3xl mb-1"><Icon name="sparkles" /></div>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium">Profesyonel</p>
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium">{tx('Profesyonel', 'Professional')}</p>
           </div>
         </div>
       </div>

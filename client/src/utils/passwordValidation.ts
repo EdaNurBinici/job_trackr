@@ -1,4 +1,5 @@
-﻿export interface PasswordValidation {
+const text = (tr: string, en: string) => (localStorage.getItem('language') === 'en' ? en : tr);
+export interface PasswordValidation {
   isValid: boolean;
   errors: string[];
   strength: 'weak' | 'medium' | 'strong';
@@ -19,19 +20,19 @@ export const validatePassword = (password: string): PasswordValidation => {
   const hasNumber = /[0-9]/.test(password);
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
   if (!minLength) {
-    errors.push('En az 8 karakter olmalı');
+    errors.push(text('En az 8 karakter olmalı', 'At least 8 characters'));
   }
   if (!hasUpperCase) {
-    errors.push('En az 1 büyük harf içermeli');
+    errors.push(text('En az 1 büyük harf içermeli', 'At least 1 uppercase letter'));
   }
   if (!hasLowerCase) {
-    errors.push('En az 1 küçük harf içermeli');
+    errors.push(text('En az 1 küçük harf içermeli', 'At least 1 lowercase letter'));
   }
   if (!hasNumber) {
-    errors.push('En az 1 rakam içermeli');
+    errors.push(text('En az 1 rakam içermeli', 'At least 1 number'));
   }
   if (!hasSpecialChar) {
-    errors.push('En az 1 özel karakter içermeli (!@#$%^&* vb.)');
+    errors.push(text('En az 1 özel karakter içermeli (!@#$%^&* vb.)', 'At least 1 special character (!@#$%^&* etc.)'));
   }
   const criteriaCount = [minLength, hasUpperCase, hasLowerCase, hasNumber, hasSpecialChar].filter(Boolean).length;
   if (criteriaCount >= 5) {
@@ -65,10 +66,10 @@ export const getPasswordStrengthColor = (strength: 'weak' | 'medium' | 'strong')
 export const getPasswordStrengthText = (strength: 'weak' | 'medium' | 'strong'): string => {
   switch (strength) {
     case 'weak':
-      return 'Zayıf';
+      return text('Zayıf', 'Weak');
     case 'medium':
-      return 'Orta';
+      return text('Orta', 'Medium');
     case 'strong':
-      return 'Güçlü';
+      return text('Güçlü', 'Strong');
   }
 };

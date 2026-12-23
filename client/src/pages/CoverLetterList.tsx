@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+import { useLanguage } from '../context/LanguageContext';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -14,6 +15,7 @@ interface CoverLetter {
 export default function CoverLetterList() {
   const { user: _user } = useAuth();
   const navigate = useNavigate();
+  const { tx, locale } = useLanguage();
   const [coverLetters, setCoverLetters] = useState<CoverLetter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -30,7 +32,7 @@ export default function CoverLetterList() {
       const response = await api.get('/cover-letter/user/list');
       setCoverLetters(response.data.data);
     } catch (err: any) {
-      setError('Ön yazılar yüklenemedi');
+      setError(tx('Ön yazılar yüklenemedi', 'Could not load your cover letters'));
     } finally {
       setLoading(false);
     }
@@ -43,7 +45,7 @@ export default function CoverLetterList() {
       setIsEditing(false);
       setShowModal(true);
     } catch (err: any) {
-      setError('Ön yazı yüklenemedi');
+      setError(tx('Ön yazı yüklenemedi', 'Could not load the cover letter'));
     }
   };
   const handleSaveEdit = async () => {
@@ -54,9 +56,9 @@ export default function CoverLetterList() {
       });
       setSelectedLetter({ ...selectedLetter, content: editedContent });
       setIsEditing(false);
-      alert('Ön yazı güncellendi!');
+      alert(tx('Ön yazı güncellendi!', 'Cover letter updated!'));
     } catch (err: any) {
-      setError('Güncelleme başarısız oldu');
+      setError(tx('Güncelleme başarısız oldu', 'Update failed'));
     }
   };
   const handleCancelEdit = () => {
@@ -64,20 +66,20 @@ export default function CoverLetterList() {
     setIsEditing(false);
   };
   const handleDelete = async (id: string) => {
-    if (!confirm('Bu ön yazıyı silmek istediğinizden emin misiniz?')) {
+    if (!confirm(tx('Bu ön yazıyı silmek istediğinizden emin misiniz?', 'Are you sure you want to delete this cover letter?'))) {
       return;
     }
     try {
       await api.delete(`/cover-letter/${id}`);
       setCoverLetters(coverLetters.filter(cl => cl.id !== id));
     } catch (err: any) {
-      setError('Silme başarısız oldu');
+      setError(tx('Silme başarısız oldu', 'Delete failed'));
     }
   };
   const handleCopy = () => {
     if (selectedLetter) {
       navigator.clipboard.writeText(selectedLetter.content);
-      alert('Panoya kopyalandı!');
+      alert(tx('Panoya kopyalandı!', 'Copied to clipboard!'));
     }
   };
   const handleDownload = () => {
@@ -101,9 +103,12 @@ export default function CoverLetterList() {
       default: return 'note';
     }
   };
-  const getLanguageFlag = (lang: string) => {
-    return lang === 'tr' ? '🇹🇷' : '🇬🇧';
-  };
+  const toneLabel = (tone: string) =>
+    ({
+      formal: tx('Resmi', 'Formal'),
+      casual: tx('Samimi', 'Casual'),
+      creative: tx('Yaratıcı', 'Creative'),
+    })[tone] ?? tone;
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -115,13 +120,13 @@ export default function CoverLetterList() {
     <div className="space-y-6">
       {}
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white"><Icon name="library" className="w-[1.1em] h-[1.1em] mr-1.5" />Ön Yazılarım</h1>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white"><Icon name="library" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Ön Yazılarım', 'My Cover Letters')}</h1>
         <button
           onClick={() => navigate('/cover-letter-generator')}
           className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors font-medium flex items-center space-x-2 justify-center"
         >
           <span><Icon name="plus" /></span>
-          <span>Yeni Ön Yazı Oluştur</span>
+          <span>{tx('Yeni Ön Yazı Oluştur', 'New Cover Letter')}</span>
         </button>
       </div>
       {error && (
@@ -136,13 +141,13 @@ export default function CoverLetterList() {
             <span className="text-5xl"><Icon name="note" /></span>
           </div>
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-4">
-            Henüz ön yazı oluşturmadınız.
+            {tx('Henüz ön yazı oluşturmadınız.', 'You have not created a cover letter yet.')}
           </p>
           <button
             onClick={() => navigate('/cover-letter-generator')}
             className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors font-medium"
           >
-            İlk Ön Yazınızı Oluşturun
+            {tx('İlk Ön Yazınızı Oluşturun', 'Create Your First Cover Letter')}
           </button>
         </div>
       ) : (
@@ -157,9 +162,9 @@ export default function CoverLetterList() {
                   {cl.companyName} - {cl.position}
                 </h3>
                 <div className="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
-                  <span>{getToneEmoji(cl.tone)} {cl.tone}</span>
-                  <span>{getLanguageFlag(cl.language)} {cl.language.toUpperCase()}</span>
-                  <span><Icon name="calendar" className="w-[1.1em] h-[1.1em] mr-1.5" />{new Date(cl.createdAt).toLocaleDateString('tr-TR')}</span>
+                  <span><Icon name={getToneEmoji(cl.tone)} className="w-[1.1em] h-[1.1em] mr-1.5" />{toneLabel(cl.tone)}</span>
+                  <span>{cl.language === 'tr' ? 'Türkçe' : 'English'}</span>
+                  <span><Icon name="calendar" className="w-[1.1em] h-[1.1em] mr-1.5" />{new Date(cl.createdAt).toLocaleDateString(locale)}</span>
                 </div>
               </div>
               <div className="flex gap-2">
@@ -168,14 +173,14 @@ export default function CoverLetterList() {
                   className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center space-x-1"
                 >
                   <span><Icon name="eye" /></span>
-                  <span>Görüntüle</span>
+                  <span>{tx('Görüntüle', 'View')}</span>
                 </button>
                 <button
                   onClick={() => handleDelete(cl.id)}
                   className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center space-x-1"
                 >
                   <span><Icon name="trash" /></span>
-                  <span>Sil</span>
+                  <span>{tx('Sil', 'Delete')}</span>
                 </button>
               </div>
             </div>
@@ -213,21 +218,21 @@ export default function CoverLetterList() {
                     className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center space-x-1"
                   >
                     <span><Icon name="edit" /></span>
-                    <span>Düzenle</span>
+                    <span>{tx('Düzenle', 'Edit')}</span>
                   </button>
                   <button
                     onClick={handleCopy}
                     className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors flex items-center space-x-1"
                   >
                     <span><Icon name="clipboard" /></span>
-                    <span>Kopyala</span>
+                    <span>{tx('Kopyala', 'Copy')}</span>
                   </button>
                   <button
                     onClick={handleDownload}
                     className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg transition-colors flex items-center space-x-1"
                   >
                     <span><Icon name="save" /></span>
-                    <span>İndir</span>
+                    <span>{tx('İndir', 'Download')}</span>
                   </button>
                 </>
               ) : (
@@ -237,14 +242,14 @@ export default function CoverLetterList() {
                     className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors flex items-center space-x-1"
                   >
                     <span><Icon name="check" /></span>
-                    <span>Kaydet</span>
+                    <span>{tx('Kaydet', 'Save')}</span>
                   </button>
                   <button
                     onClick={handleCancelEdit}
                     className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors flex items-center space-x-1"
                   >
                     <span><Icon name="x" /></span>
-                    <span>İptal</span>
+                    <span>{tx('İptal', 'Cancel')}</span>
                   </button>
                 </>
               )}
@@ -260,7 +265,7 @@ export default function CoverLetterList() {
                   value={editedContent}
                   onChange={(e) => setEditedContent(e.target.value)}
                   className="w-full h-96 p-5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                  placeholder="Ön yazınızı düzenleyin..."
+                  placeholder={tx('Ön yazınızı düzenleyin...', 'Edit your cover letter...')}
                 />
               )}
             </div>

@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+import { useLanguage } from '../context/LanguageContext';
+import { useState, useEffect } from 'react';
 import api from '../services/api';
 import Icon from './Icon';
 interface CVFile {
@@ -17,6 +18,7 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const { tx, locale } = useLanguage();
   useEffect(() => {
     loadCVs();
   }, [refreshTrigger]);
@@ -30,7 +32,7 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
         onRefresh();
       }
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || 'CV listesi yüklenemedi');
+      setError(err.response?.data?.error?.message || tx('CV listesi yüklenemedi', 'Could not load your CV list'));
     } finally {
       setLoading(false);
     }
@@ -41,23 +43,23 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
       const signedUrl = response.data.data.signedUrl;
       window.open(signedUrl, '_blank');
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || 'CV indirilemedi');
+      setError(err.response?.data?.error?.message || tx('CV indirilemedi', 'Could not download the CV'));
     }
   };
   const handleDelete = async (cvId: string, fileName: string) => {
-    if (!confirm(`"${fileName}" dosyasını silmek istediğinize emin misiniz?`)) {
+    if (!confirm(tx(`"${fileName}" dosyasını silmek istediğinize emin misiniz?`, `Are you sure you want to delete "${fileName}"?`))) {
       return;
     }
     try {
       await api.delete(`/cv/${cvId}`);
-      setSuccess('CV başarıyla silindi');
+      setSuccess(tx('CV başarıyla silindi', 'CV deleted'));
       loadCVs();
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || 'CV silinemedi');
+      setError(err.response?.data?.error?.message || tx('CV silinemedi', 'Could not delete the CV'));
     }
   };
   const handleDeleteAll = async () => {
-    if (!confirm(`${cvFiles.length} CV'nin tamamı kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misiniz?`)) {
+    if (!confirm(tx(`${cvFiles.length} CV'nin tamamı kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misiniz?`, `All ${cvFiles.length} CVs will be permanently deleted. This cannot be undone. Are you sure?`))) {
       return;
     }
     setError('');
@@ -66,9 +68,9 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
     const failed = results.filter((r) => r.status === 'rejected').length;
     await loadCVs();
     if (failed) {
-      setError(`${failed} CV silinemedi, tekrar deneyin`);
+      setError(tx(`${failed} CV silinemedi, tekrar deneyin`, `${failed} CV(s) could not be deleted, try again`));
     } else {
-      setSuccess('Tüm CV\'ler silindi');
+      setSuccess(tx('Tüm CV\'ler silindi', 'All CVs deleted'));
     }
   };
   const formatFileSize = (bytes: number) => {
@@ -77,7 +79,7 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
   };
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString('tr-TR', {
+    return new Date(dateString).toLocaleString(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -89,7 +91,7 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
-        <p className="text-gray-600 dark:text-gray-400">CV'ler yükleniyor...</p>
+        <p className="text-gray-600 dark:text-gray-400">{tx("CV'ler yükleniyor...", 'Loading CVs...')}</p>
       </div>
     );
   }
@@ -111,7 +113,7 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
       {}
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-          Yüklü CV'ler ({cvFiles.length})
+          {tx("Yüklü CV'ler", 'Uploaded CVs')} ({cvFiles.length})
         </h3>
         <div className="flex gap-2">
         {cvFiles.length > 0 && (
@@ -120,7 +122,7 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
             className="px-4 py-2 border border-red-300 dark:border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg text-sm font-medium transition-colors flex items-center space-x-2"
           >
             <span><Icon name="trash" /></span>
-            <span>Tüm CV'leri Sil</span>
+            <span>{tx("Tüm CV'leri Sil", 'Delete All CVs')}</span>
           </button>
         )}
         <button
@@ -128,7 +130,7 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
           className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center space-x-2"
         >
           <span><Icon name="refresh" /></span>
-          <span>Yenile</span>
+          <span>{tx('Yenile', 'Refresh')}</span>
         </button>
         </div>
       </div>
@@ -139,10 +141,10 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
             <span className="text-5xl"><Icon name="doc" /></span>
           </div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-            Henüz CV yüklemediniz
+            {tx('Henüz CV yüklemediniz', 'You have not uploaded a CV yet')}
           </h3>
           <p className="text-gray-600 dark:text-gray-400">
-            Yukarıdaki yükleme alanını kullanarak ilk CV'nizi yükleyin
+            {tx("Yukarıdaki yükleme alanını kullanarak ilk CV'nizi yükleyin", 'Use the upload area above to add your first CV')}
           </p>
         </div>
       ) : (
@@ -159,15 +161,15 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
                 </h3>
                 <div className="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
                   <div className="flex items-center space-x-1">
-                    <span className="font-medium">Boyut:</span>
+                    <span className="font-medium">{tx('Boyut:', 'Size:')}</span>
                     <span>{formatFileSize(cv.fileSize)}</span>
                   </div>
                   <div className="flex items-center space-x-1">
-                    <span className="font-medium">Tip:</span>
+                    <span className="font-medium">{tx('Tip:', 'Type:')}</span>
                     <span className="uppercase">{cv.mimeType.split('/')[1]}</span>
                   </div>
                   <div className="flex items-center space-x-1">
-                    <span className="font-medium">Yüklenme:</span>
+                    <span className="font-medium">{tx('Yüklenme:', 'Uploaded:')}</span>
                     <span>{formatDate(cv.createdAt)}</span>
                   </div>
                 </div>
@@ -178,14 +180,14 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
                   className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center space-x-1"
                 >
                   <span><Icon name="download" /></span>
-                  <span>İndir</span>
+                  <span>{tx('İndir', 'Download')}</span>
                 </button>
                 <button
                   onClick={() => handleDelete(cv.id, cv.fileName)}
                   className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center space-x-1"
                 >
                   <span><Icon name="trash" /></span>
-                  <span>Sil</span>
+                  <span>{tx('Sil', 'Delete')}</span>
                 </button>
               </div>
             </div>

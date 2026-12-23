@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
+import { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { applicationAnalysisApi } from '../services/api';
 import type { ApplicationAnalysis } from '../types';
@@ -11,22 +12,23 @@ export default function FitScoreAnalysis({ applicationId, cvFileId }: FitScoreAn
   const [analysis, setAnalysis] = useState<ApplicationAnalysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { tx, language } = useLanguage();
   const handleAnalyze = async () => {
     if (!cvFileId) {
-      setError('Lütfen bir CV seçin');
+      setError(tx('Lütfen bir CV seçin', 'Please select a CV'));
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      const response = await applicationAnalysisApi.analyzeApplication(applicationId, cvFileId, 'tr');
+      const response = await applicationAnalysisApi.analyzeApplication(applicationId, cvFileId, language);
       const analysisData = response.data.data || response.data;
       setAnalysis(analysisData);
       if (analysisData.fitScore >= 85) {
         triggerConfetti();
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Bir hata oluştu');
+      setError(err.response?.data?.error || tx('Bir hata oluştu', 'Something went wrong'));
     } finally {
       setLoading(false);
     }
@@ -62,11 +64,11 @@ export default function FitScoreAnalysis({ applicationId, cvFileId }: FitScoreAn
     return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800';
   };
   const getFitScoreLabel = (score: number) => {
-    if (score >= 90) return 'Mükemmel Eşleşme';
-    if (score >= 75) return 'Güçlü Eşleşme';
-    if (score >= 60) return 'İyi Eşleşme';
-    if (score >= 40) return 'Orta Eşleşme';
-    return 'Zayıf Eşleşme';
+    if (score >= 90) return tx('Mükemmel Eşleşme', 'Excellent Match');
+    if (score >= 75) return tx('Güçlü Eşleşme', 'Strong Match');
+    if (score >= 60) return tx('İyi Eşleşme', 'Good Match');
+    if (score >= 40) return tx('Orta Eşleşme', 'Fair Match');
+    return tx('Zayıf Eşleşme', 'Weak Match');
   };
   return (
     <div className="space-y-4">
@@ -83,10 +85,10 @@ export default function FitScoreAnalysis({ applicationId, cvFileId }: FitScoreAn
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
               </svg>
-              Analiz Ediliyor...
+              {tx(tx('Analiz Ediliyor...', 'Analyzing...'), 'Analyzing...')}
             </span>
           ) : (
-            'Analiz Et'
+            tx('Analiz Et', 'Analyze')
           )}
         </button>
       )}
@@ -108,11 +110,11 @@ export default function FitScoreAnalysis({ applicationId, cvFileId }: FitScoreAn
             )}
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-2xl font-bold mb-1">Uyum Skoru</h3>
+                <h3 className="text-2xl font-bold mb-1">{tx('Uyum Skoru', 'Fit Score')}</h3>
                 <p className="text-lg opacity-90">{getFitScoreLabel(analysis.fitScore)}</p>
                 {analysis.fitScore >= 85 && (
                   <p className="text-sm font-semibold mt-2 animate-pulse">
-                    <Icon name="star" className="w-[1.1em] h-[1.1em] mr-1.5" />Harika! Mükemmel bir eşleşme!
+                    <Icon name="star" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Harika! Mükemmel bir eşleşme!', 'Great! An excellent match!')}
                   </p>
                 )}
               </div>
@@ -123,7 +125,7 @@ export default function FitScoreAnalysis({ applicationId, cvFileId }: FitScoreAn
           {analysis.strengths.length > 0 && (
             <div className="bg-white dark:bg-gray-800 rounded-xl border-2 border-green-200 dark:border-green-800 p-6 shadow-md">
               <h4 className="text-xl font-bold text-green-800 dark:text-green-400 mb-4 flex items-center gap-2">
-                <Icon name="check" className="w-[1.1em] h-[1.1em] mr-1.5" />Güçlü Yönler ({analysis.strengths.length})
+                <Icon name="check" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Güçlü Yönler', 'Strengths')} ({analysis.strengths.length})
               </h4>
               <div className="space-y-3">
                 {analysis.strengths.map((strength, index) => (
@@ -141,7 +143,7 @@ export default function FitScoreAnalysis({ applicationId, cvFileId }: FitScoreAn
           {analysis.gaps.length > 0 && (
             <div className="bg-white dark:bg-gray-800 rounded-xl border-2 border-orange-200 dark:border-orange-800 p-6 shadow-md">
               <h4 className="text-xl font-bold text-orange-800 dark:text-orange-400 mb-4 flex items-center gap-2">
-                <Icon name="alert" className="w-[1.1em] h-[1.1em] mr-1.5" />Gelişim Alanları ({analysis.gaps.length})
+                <Icon name="alert" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Gelişim Alanları', 'Areas to Improve')} ({analysis.gaps.length})
               </h4>
               <div className="space-y-3">
                 {analysis.gaps.map((gap, index) => (
@@ -159,7 +161,7 @@ export default function FitScoreAnalysis({ applicationId, cvFileId }: FitScoreAn
           {analysis.suggestions.length > 0 && (
             <div className="bg-white dark:bg-gray-800 rounded-xl border-2 border-blue-200 dark:border-blue-800 p-6 shadow-md">
               <h4 className="text-xl font-bold text-blue-800 dark:text-blue-400 mb-4 flex items-center gap-2">
-                <Icon name="lightbulb" className="w-[1.1em] h-[1.1em] mr-1.5" />AI Önerileri ({analysis.suggestions.length})
+                <Icon name="lightbulb" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('AI Önerileri', 'AI Suggestions')} ({analysis.suggestions.length})
               </h4>
               <ul className="space-y-3">
                 {analysis.suggestions.map((suggestion, index) => (
@@ -177,7 +179,7 @@ export default function FitScoreAnalysis({ applicationId, cvFileId }: FitScoreAn
             disabled={loading}
             className="w-full px-6 py-3 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 text-white rounded-lg transition font-medium"
           >
-            {loading ? 'Analiz Ediliyor...' : 'Yeniden Analiz Et'}
+            {loading ? tx('Analiz Ediliyor...', 'Analyzing...') : tx('Yeniden Analiz Et', 'Analyze Again')}
           </button>
         </div>
       )}
