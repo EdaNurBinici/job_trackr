@@ -23,6 +23,12 @@ export default function AnalysisHistory() {
   const [selectedAnalysis, setSelectedAnalysis] = useState<AnalysisDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 5;
+  const totalPages = Math.max(1, Math.ceil(analyses.length / pageSize));
+  // Deleting the last card of the last page falls back to the previous page
+  const currentPage = Math.min(page, totalPages);
+  const firstIndex = (currentPage - 1) * pageSize;
   useEffect(() => {
     loadAnalyses();
   }, []);
@@ -98,7 +104,7 @@ export default function AnalysisHistory() {
             </div>
           ) : (
             <div className="space-y-3">
-              {analyses.map((analysis) => (
+              {analyses.slice(firstIndex, firstIndex + pageSize).map((analysis, index) => (
                 <div
                   key={analysis.id}
                   className={`card p-5 cursor-pointer transition-all duration-200 hover:scale-[1.02] ${
@@ -109,6 +115,7 @@ export default function AnalysisHistory() {
                   onClick={() => handleView(analysis.id)}
                 >
                   <div className="flex justify-between items-center">
+                    <span className="mr-4 text-xs tabular-nums text-gray-400 dark:text-gray-500">{firstIndex + index + 1}</span>
                     <div className="flex-1">
                       <div
                         className="text-4xl font-bold mb-2"
@@ -137,6 +144,24 @@ export default function AnalysisHistory() {
                   </div>
                 </div>
               ))}
+              {totalPages > 1 && (
+                <div className="flex justify-center flex-wrap gap-1 pt-2">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                    <button
+                      key={n}
+                      onClick={() => setPage(n)}
+                      aria-current={n === currentPage ? 'page' : undefined}
+                      className={`min-w-8 px-2 py-1 rounded-lg text-sm font-medium transition-colors ${
+                        n === currentPage
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
