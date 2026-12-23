@@ -3,11 +3,14 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { applicationsApi, cvApi } from '../services/api';
 import type { ApplicationStatus } from '../types';
 import Icon from '../components/Icon';
+import { useLanguage } from '../context/LanguageContext';
+import { localizeNote } from '../utils/labels';
 export const ApplicationForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const isEdit = !!id;
+  const { tx } = useLanguage();
   const [formData, setFormData] = useState({
     companyName: '',
     position: '',
@@ -93,7 +96,7 @@ export const ApplicationForm = () => {
       navigate('/applications');
     } catch (err: any) {
       console.error('Form submit error:', err);
-      const errorMessage = err.response?.data?.error?.message || err.response?.data?.message || 'Başvuru kaydedilemedi';
+      const errorMessage = err.response?.data?.error?.message || err.response?.data?.message || tx('Başvuru kaydedilemedi', 'Could not save the application');
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -109,10 +112,10 @@ export const ApplicationForm = () => {
     red: { active: 'border-rose-500 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-200' },
   };
   const statusOptions = [
-    { value: 'Applied', label: 'Başvuruldu', icon: 'note', color: 'blue' },
-    { value: 'Interview', label: 'Mülakat', icon: 'briefcase', color: 'yellow' },
-    { value: 'Offer', label: 'Teklif', icon: 'party', color: 'green' },
-    { value: 'Rejected', label: 'Reddedildi', icon: 'x', color: 'red' },
+    { value: 'Applied', label: tx('Başvuruldu', 'Applied'), icon: 'note', color: 'blue' },
+    { value: 'Interview', label: tx('Mülakat', 'Interview'), icon: 'briefcase', color: 'yellow' },
+    { value: 'Offer', label: tx('Teklif', 'Offer'), icon: 'party', color: 'green' },
+    { value: 'Rejected', label: tx('Reddedildi', 'Rejected'), icon: 'x', color: 'red' },
   ];
   return (
     <div className="max-w-4xl mx-auto">
@@ -123,13 +126,13 @@ export const ApplicationForm = () => {
           className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white mb-4 flex items-center space-x-2 transition-colors"
         >
           <span>←</span>
-          <span>Geri Dön</span>
+          <span>{tx('Geri Dön', 'Back')}</span>
         </button>
         <h1 className="page-title">
-          {isEdit ? 'Başvuruyu Düzenle' : 'Yeni Başvuru'}
+          {isEdit ? tx('Başvuruyu Düzenle', 'Edit Application') : tx('Yeni Başvuru', 'New Application')}
         </h1>
         <p className="page-subtitle">
-          {isEdit ? 'Başvuru bilgilerini güncelleyin' : 'Yeni iş başvurunuzu kaydedin'}
+          {isEdit ? tx('Başvuru bilgilerini güncelleyin', 'Update the application details') : tx('Yeni iş başvurunuzu kaydedin', 'Record your new job application')}
         </p>
       </div>
       {}
@@ -144,7 +147,7 @@ export const ApplicationForm = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label htmlFor="companyName" className="field-label">
-                Şirket Adı <span className="text-red-500">*</span>
+                {tx('Şirket Adı', 'Company Name')} <span className="text-red-500">*</span>
               </label>
               <input
                 id="companyName"
@@ -154,12 +157,12 @@ export const ApplicationForm = () => {
                 onChange={handleChange}
                 required
                 className="input-field"
-                placeholder="Örn: Google, Microsoft"
+                placeholder={tx('Örn: Google, Microsoft', 'e.g. Google, Microsoft')}
               />
             </div>
             <div>
               <label htmlFor="position" className="field-label">
-                Pozisyon <span className="text-red-500">*</span>
+                {tx('Pozisyon', 'Position')} <span className="text-red-500">*</span>
               </label>
               <input
                 id="position"
@@ -169,14 +172,14 @@ export const ApplicationForm = () => {
                 onChange={handleChange}
                 required
                 className="input-field"
-                placeholder="Örn: Frontend Developer"
+                placeholder={tx('Örn: Frontend Developer', 'e.g. Frontend Developer')}
               />
             </div>
           </div>
           {}
           <div>
             <label className="field-label">
-              Durum <span className="text-red-500">*</span>
+              {tx('Durum', 'Status')} <span className="text-red-500">*</span>
             </label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {statusOptions.map((option) => (
@@ -202,7 +205,7 @@ export const ApplicationForm = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <label htmlFor="applicationDate" className="field-label">
-                Başvuru Tarihi <span className="text-red-500">*</span>
+                {tx('Başvuru Tarihi', 'Application Date')} <span className="text-red-500">*</span>
               </label>
               <input
                 id="applicationDate"
@@ -216,7 +219,7 @@ export const ApplicationForm = () => {
             </div>
             <div>
               <label htmlFor="reminderDate" className="field-label">
-                Hatırlatma Tarihi
+                {tx('Hatırlatma Tarihi', 'Reminder Date')}
               </label>
               <input
                 id="reminderDate"
@@ -229,7 +232,7 @@ export const ApplicationForm = () => {
             </div>
             <div>
               <label htmlFor="location" className="field-label">
-                Lokasyon
+                {tx('Lokasyon', 'Location')}
               </label>
               <input
                 id="location"
@@ -238,14 +241,14 @@ export const ApplicationForm = () => {
                 value={formData.location}
                 onChange={handleChange}
                 className="input-field"
-                placeholder="Örn: İstanbul, Remote"
+                placeholder={tx('Örn: İstanbul, Remote', 'e.g. Istanbul, Remote')}
               />
             </div>
           </div>
           {}
           <div>
             <label htmlFor="cvFileId" className="field-label">
-              Kullanılan CV
+              {tx('Kullanılan CV', 'CV Used')}
             </label>
             <select
               id="cvFileId"
@@ -254,19 +257,19 @@ export const ApplicationForm = () => {
               onChange={handleChange}
               className="input-field"
             >
-              <option value="">Seçilmedi</option>
+              <option value="">{tx('Seçilmedi', 'Not selected')}</option>
               {cvFiles.map((cv) => (
                 <option key={cv.id} value={cv.id}>{cv.fileName}</option>
               ))}
             </select>
             {cvFiles.length === 0 && (
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Seçebilmek için önce CV Yönetimi sayfasından bir CV yükleyin.</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{tx('Seçebilmek için önce CV Yönetimi sayfasından bir CV yükleyin.', 'Upload a CV on the CV Management page first to select one.')}</p>
             )}
           </div>
 
           <div>
             <label htmlFor="jobDescription" className="field-label">
-              İş Açıklaması
+              {tx('İş Açıklaması', 'Job Description')}
             </label>
             <textarea
               id="jobDescription"
@@ -275,22 +278,22 @@ export const ApplicationForm = () => {
               onChange={handleChange}
               rows={4}
               className="input-field resize-none"
-              placeholder="İş tanımı, gereksinimler, sorumluluklar..."
+              placeholder={tx('İş tanımı, gereksinimler, sorumluluklar...', 'Role, requirements, responsibilities...')}
             />
           </div>
           {}
           <div>
             <label htmlFor="notes" className="field-label">
-              Notlar
+              {tx('Notlar', 'Notes')}
             </label>
             <textarea
               id="notes"
               name="notes"
-              value={formData.notes}
+              value={localizeNote(formData.notes, tx)}
               onChange={handleChange}
               rows={4}
               className="input-field resize-none"
-              placeholder="Mülakat notları, iletişim bilgileri, özel notlar..."
+              placeholder={tx('Mülakat notları, iletişim bilgileri, özel notlar...', 'Interview notes, contacts, private notes...')}
             />
           </div>
           {}
@@ -300,7 +303,7 @@ export const ApplicationForm = () => {
               onClick={() => navigate('/applications')}
               className="btn-secondary px-6 py-2.5"
             >
-              İptal
+              {tx('İptal', 'Cancel')}
             </button>
             <button
               type="submit"
@@ -313,12 +316,12 @@ export const ApplicationForm = () => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Kaydediliyor...
+                  {tx('Kaydediliyor...', 'Saving...')}
                 </span>
               ) : (
                 <span className="flex items-center">
                   <span className="mr-2"><Icon name="save" /></span>
-                  {isEdit ? 'Güncelle' : 'Kaydet'}
+                  {isEdit ? tx('Güncelle', 'Update') : tx('Kaydet', 'Save')}
                 </span>
               )}
             </button>
@@ -330,8 +333,8 @@ export const ApplicationForm = () => {
         <div className="flex items-start space-x-3">
           <span className="text-2xl"><Icon name="lightbulb" /></span>
           <div className="text-sm text-indigo-800 dark:text-indigo-200">
-            <p className="font-medium mb-1">İpucu:</p>
-            <p>Başvuru sonrası mülakat tarihi geldiğinde hatırlatma alabilmek için hatırlatma tarihi ekleyebilirsiniz.</p>
+            <p className="font-medium mb-1">{tx('İpucu:', 'Tip:')}</p>
+            <p>{tx('Başvuru sonrası mülakat tarihi geldiğinde hatırlatma alabilmek için hatırlatma tarihi ekleyebilirsiniz.', 'Add a reminder date to be notified when your interview day arrives.')}</p>
           </div>
         </div>
       </div>

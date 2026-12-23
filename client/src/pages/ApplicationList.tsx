@@ -3,7 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { applicationsApi } from '../services/api';
 import type { Application, ApplicationStatus } from '../types';
 import Icon from '../components/Icon';
+import { useLanguage } from '../context/LanguageContext';
+import { statusLabel } from '../utils/labels';
 export const ApplicationList = () => {
+  const { tx, locale } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const [applications, setApplications] = useState<Application[]>([]);
   const [search, setSearch] = useState('');
@@ -35,7 +38,7 @@ export const ApplicationList = () => {
     }
   };
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this application?')) return;
+    if (!confirm(tx('Bu başvuruyu silmek istediğinize emin misiniz?', 'Are you sure you want to delete this application?'))) return;
     try {
       await applicationsApi.delete(id);
       loadApplications();
@@ -53,7 +56,7 @@ export const ApplicationList = () => {
   if (error) {
     return (
       <div className="card p-6 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
-        <p className="text-red-600 dark:text-red-400">Hata: {error}</p>
+        <p className="text-red-600 dark:text-red-400">{tx('Hata', 'Error')}: {error}</p>
       </div>
     );
   }
@@ -62,12 +65,12 @@ export const ApplicationList = () => {
       {}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Başvurularım</h1>
-          <p className="mt-1 text-gray-600 dark:text-gray-400">Tüm iş başvurularınız</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{tx('Başvurularım', 'My Applications')}</h1>
+          <p className="mt-1 text-gray-600 dark:text-gray-400">{tx('Tüm iş başvurularınız', 'All your job applications')}</p>
         </div>
         <Link to="/applications/new" className="btn-primary flex items-center space-x-2">
           <span><Icon name="plus" /></span>
-          <span>Yeni Başvuru</span>
+          <span>{tx('Yeni Başvuru', 'New Application')}</span>
         </Link>
       </div>
       {}
@@ -75,7 +78,7 @@ export const ApplicationList = () => {
         <div className="flex flex-col md:flex-row gap-4">
           <input
             type="text"
-            placeholder="Şirket veya pozisyon ara..."
+            placeholder={tx('Şirket veya pozisyon ara...', 'Search company or position...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="flex-1 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
@@ -93,11 +96,11 @@ export const ApplicationList = () => {
             }}
             className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white"
           >
-            <option value="">Tüm Durumlar</option>
-            <option value="Applied">Başvuruldu</option>
-            <option value="Interview">Mülakat</option>
-            <option value="Offer">Teklif</option>
-            <option value="Rejected">Reddedildi</option>
+            <option value="">{tx('Tüm Durumlar', 'All Statuses')}</option>
+            <option value="Applied">{tx('Başvuruldu', 'Applied')}</option>
+            <option value="Interview">{tx('Mülakat', 'Interview')}</option>
+            <option value="Offer">{tx('Teklif', 'Offer')}</option>
+            <option value="Rejected">{tx('Reddedildi', 'Rejected')}</option>
           </select>
         </div>
       </div>
@@ -108,11 +111,11 @@ export const ApplicationList = () => {
             <span className="text-3xl"><Icon name="note" /></span>
           </div>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
-            {statusFilter ? `${statusFilter} durumunda başvuru bulunamadı` : 'Henüz başvuru yok'}
+            {statusFilter ? tx(`${statusLabel(statusFilter, tx)} durumunda başvuru bulunamadı`, `No applications with status ${statusFilter}`) : tx('Henüz başvuru yok', 'No applications yet')}
           </p>
           <Link to="/applications/new" className="btn-primary inline-flex items-center space-x-2">
             <span><Icon name="plus" /></span>
-            <span>İlk Başvurunuzu Ekleyin</span>
+            <span>{tx('İlk Başvurunuzu Ekleyin', 'Add Your First Application')}</span>
           </Link>
         </div>
       ) : (
@@ -122,19 +125,19 @@ export const ApplicationList = () => {
               <thead className="bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Şirket
+                    {tx('Şirket', 'Company')}
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Pozisyon
+                    {tx('Pozisyon', 'Position')}
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Durum
+                    {tx('Durum', 'Status')}
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Tarih
+                    {tx('Tarih', 'Date')}
                   </th>
                   <th className="w-px whitespace-nowrap px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    İşlemler
+                    {tx('İşlemler', 'Actions')}
                   </th>
                 </tr>
               </thead>
@@ -157,14 +160,11 @@ export const ApplicationList = () => {
                         app.status === 'Rejected' ? 'bg-red-100 text-red-700 dark:text-red-300 dark:bg-red-500/20' : 
                         'bg-blue-100 text-blue-700 dark:text-indigo-300 dark:bg-indigo-500/20'
                       }`}>
-                        {app.status === 'Applied' ? 'Başvuruldu' :
-                         app.status === 'Interview' ? 'Mülakat' :
-                         app.status === 'Offer' ? 'Teklif' :
-                         app.status === 'Rejected' ? 'Reddedildi' : app.status}
+                        {statusLabel(app.status, tx)}
                       </span>
                     </td>
                     <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(app.applicationDate).toLocaleDateString('tr-TR')}
+                      {new Date(app.applicationDate).toLocaleDateString(locale)}
                     </td>
                     <td className="w-px px-4 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex items-center gap-2">
@@ -176,7 +176,7 @@ export const ApplicationList = () => {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                           </svg>
-                          Görüntüle
+                          {tx('Görüntüle', 'View')}
                         </Link>
                         <Link
                           to={`/applications/${app.id}/edit`}
@@ -185,7 +185,7 @@ export const ApplicationList = () => {
                           <svg className="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
-                          Düzenle
+                          {tx('Düzenle', 'Edit')}
                         </Link>
                         <button
                           onClick={() => handleDelete(app.id)}
@@ -194,7 +194,7 @@ export const ApplicationList = () => {
                           <svg className="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
-                          Sil
+                          {tx('Sil', 'Delete')}
                         </button>
                       </div>
                     </td>

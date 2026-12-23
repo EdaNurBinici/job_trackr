@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'jobtrackr-v2';
+﻿const CACHE_NAME = 'jobtrackr-v3';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -26,25 +26,19 @@ self.addEventListener('activate', (event) => {
     }).then(() => self.clients.claim())
   );
 });
+// Network first, so a new deployment shows up at once. The cache is only for offline use.
 self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request)
+    fetch(request)
       .then((response) => {
-        if (response) {
-          return response;
+        if (response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
-        const fetchRequest = event.request.clone();
-        return fetch(fetchRequest).then((response) => {
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            return response;
-          }
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME)
-            .then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          return response;
-        });
+        return response;
       })
+      .catch(() => caches.match(request))
   );
 });

@@ -4,9 +4,12 @@ import { applicationsApi, cvApi } from '../services/api';
 import type { Application } from '../types';
 import FitScoreAnalysis from '../components/FitScoreAnalysis';
 import Icon from '../components/Icon';
+import { useLanguage } from '../context/LanguageContext';
+import { localizeNote, statusLabel } from '../utils/labels';
 export const ApplicationDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { tx, locale } = useLanguage();
   const [application, setApplication] = useState<Application | null>(null);
   const [loading, setLoading] = useState(true);
   const [cvFiles, setCvFiles] = useState<any[]>([]);
@@ -43,7 +46,7 @@ export const ApplicationDetail = () => {
     }
   };
   const handleDelete = async () => {
-    if (!confirm('Are you sure you want to delete this application?')) return;
+    if (!confirm(tx('Bu başvuruyu silmek istediğinize emin misiniz?', 'Are you sure you want to delete this application?'))) return;
     try {
       await applicationsApi.delete(id!);
       navigate('/applications');
@@ -58,7 +61,7 @@ export const ApplicationDetail = () => {
   );
   if (!application) return (
     <div className="card p-12 text-center">
-      <p className="text-gray-600 dark:text-gray-400">Başvuru bulunamadı</p>
+      <p className="text-gray-600 dark:text-gray-400">{tx('Başvuru bulunamadı', 'Application not found')}</p>
     </div>
   );
   return (
@@ -74,7 +77,7 @@ export const ApplicationDetail = () => {
             <Link to={`/applications/${id}/edit`}>
               <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center space-x-1">
                 <span><Icon name="edit" /></span>
-                <span>Düzenle</span>
+                <span>{tx('Düzenle', 'Edit')}</span>
               </button>
             </Link>
             <button 
@@ -82,7 +85,7 @@ export const ApplicationDetail = () => {
               className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center space-x-1"
             >
               <span><Icon name="trash" /></span>
-              <span>Sil</span>
+              <span>{tx('Sil', 'Delete')}</span>
             </button>
           </div>
         </div>
@@ -97,47 +100,47 @@ export const ApplicationDetail = () => {
           {application.status === 'Interview' && <Icon name="briefcase" />}
           {application.status === 'Offer' && <Icon name="party" />}
           {application.status === 'Rejected' && <Icon name="x" />}
-          {' '}{application.status}
+          {' '}{statusLabel(application.status, tx)}
         </div>
       </div>
       {}
       <div className="card p-6">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4"><Icon name="clipboard" className="w-[1.1em] h-[1.1em] mr-1.5" />Detaylar</h2>
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4"><Icon name="clipboard" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Detaylar', 'Details')}</h2>
         <div className="space-y-4">
           <div className="flex border-b border-gray-200 dark:border-gray-700 pb-3">
-            <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="calendar" className="w-[1.1em] h-[1.1em] mr-1.5" />Başvuru Tarihi:</span>
-            <span className="text-gray-900 dark:text-white">{new Date(application.applicationDate).toLocaleDateString('tr-TR')}</span>
+            <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="calendar" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Başvuru Tarihi:', 'Applied on:')}</span>
+            <span className="text-gray-900 dark:text-white">{new Date(application.applicationDate).toLocaleDateString(locale)}</span>
           </div>
           <div className="flex border-b border-gray-200 dark:border-gray-700 pb-3">
-            <span className="font-medium text-gray-700 dark:text-gray-300 w-40 shrink-0"><Icon name="doc" className="w-[1.1em] h-[1.1em] mr-1.5" />Kullanılan CV:</span>
-            <span className="text-gray-900 dark:text-white break-all">{application.cvFileName || 'Seçilmedi'}</span>
+            <span className="font-medium text-gray-700 dark:text-gray-300 w-40 shrink-0"><Icon name="doc" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Kullanılan CV:', 'CV used:')}</span>
+            <span className="text-gray-900 dark:text-white break-all">{application.cvFileName || tx('Seçilmedi', 'Not selected')}</span>
           </div>
           {application.location && (
             <div className="flex border-b border-gray-200 dark:border-gray-700 pb-3">
-              <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="pin2" className="w-[1.1em] h-[1.1em] mr-1.5" />Lokasyon:</span>
+              <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="pin2" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Lokasyon:', 'Location:')}</span>
               <span className="text-gray-900 dark:text-white">{application.location}</span>
             </div>
           )}
           {application.reminderDate && (
             <div className="flex border-b border-gray-200 dark:border-gray-700 pb-3">
-              <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="clock" className="w-[1.1em] h-[1.1em] mr-1.5" />Hatırlatma:</span>
-              <span className="text-gray-900 dark:text-white">{new Date(application.reminderDate).toLocaleDateString('tr-TR')}</span>
+              <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="clock" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Hatırlatma:', 'Reminder:')}</span>
+              <span className="text-gray-900 dark:text-white">{new Date(application.reminderDate).toLocaleDateString(locale)}</span>
             </div>
           )}
           <div className="flex border-b border-gray-200 dark:border-gray-700 pb-3">
-            <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="clock" className="w-[1.1em] h-[1.1em] mr-1.5" />Oluşturulma:</span>
-            <span className="text-gray-600 dark:text-gray-400 text-sm">{new Date(application.createdAt).toLocaleString('tr-TR')}</span>
+            <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="clock" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Oluşturulma:', 'Created:')}</span>
+            <span className="text-gray-600 dark:text-gray-400 text-sm">{new Date(application.createdAt).toLocaleString(locale)}</span>
           </div>
           <div className="flex">
-            <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="refresh" className="w-[1.1em] h-[1.1em] mr-1.5" />Güncellenme:</span>
-            <span className="text-gray-600 dark:text-gray-400 text-sm">{new Date(application.updatedAt).toLocaleString('tr-TR')}</span>
+            <span className="font-medium text-gray-700 dark:text-gray-300 w-40"><Icon name="refresh" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Güncellenme:', 'Updated:')}</span>
+            <span className="text-gray-600 dark:text-gray-400 text-sm">{new Date(application.updatedAt).toLocaleString(locale)}</span>
           </div>
         </div>
       </div>
       {}
       {application.jobDescription && (
         <div className="card p-6">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4"><Icon name="doc" className="w-[1.1em] h-[1.1em] mr-1.5" />İş İlanı Açıklaması</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4"><Icon name="doc" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('İş İlanı Açıklaması', 'Job Description')}</h2>
           <div className="prose max-w-none">
             <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{application.jobDescription}</p>
           </div>
@@ -146,21 +149,21 @@ export const ApplicationDetail = () => {
       {}
       {application.notes && (
         <div className="card p-6">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4"><Icon name="note" className="w-[1.1em] h-[1.1em] mr-1.5" />Notlar</h2>
-          <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{application.notes}</p>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4"><Icon name="note" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('Notlar', 'Notes')}</h2>
+          <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{localizeNote(application.notes, tx)}</p>
         </div>
       )}
       {}
       {application.jobDescription && (
         <div className="card p-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-2 border-blue-200 dark:border-blue-800">
           <h2 className="text-2xl font-bold text-blue-900 dark:text-blue-300 mb-4 flex items-center gap-2">
-            <Icon name="target" className="w-[1.1em] h-[1.1em] mr-1.5" />AI Fit Score Analizi
+            <Icon name="target" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('AI Fit Score Analizi', 'AI Fit Score Analysis')}
           </h2>
           {cvFiles.length > 0 ? (
             <div className="space-y-4">
               <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  <Icon name="doc" className="w-[1.1em] h-[1.1em] mr-1.5" />CV'nizi Seçin:
+                  <Icon name="doc" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('CV\'nizi Seçin:', 'Select your CV:')}
                 </label>
                 <select 
                   value={selectedCvId}
@@ -182,13 +185,13 @@ export const ApplicationDetail = () => {
           ) : (
             <div className="bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-300 dark:border-yellow-800 rounded-lg p-6 text-center">
               <p className="text-lg text-yellow-800 dark:text-yellow-400 mb-3">
-                CV bulunamadı. Analiz için önce bir CV yüklemelisiniz.
+                {tx('CV bulunamadı. Analiz için önce bir CV yüklemelisiniz.', 'No CV found. Upload a CV first to run the analysis.')}
               </p>
               <Link 
                 to="/cv" 
                 className="inline-block px-6 py-3 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold rounded-lg transition-colors"
               >
-                <Icon name="arrowUp" className="w-[1.1em] h-[1.1em] mr-1.5" />CV Yükle
+                <Icon name="arrowUp" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('CV Yükle', 'Upload CV')}
               </Link>
             </div>
           )}
@@ -197,13 +200,13 @@ export const ApplicationDetail = () => {
       {!application.jobDescription && (
         <div className="bg-orange-50 dark:bg-orange-900/20 border-2 border-orange-300 dark:border-orange-800 rounded-lg p-6 text-center">
           <p className="text-lg text-orange-800 dark:text-orange-400 mb-3">
-            <Icon name="alert" className="w-[1.1em] h-[1.1em] mr-1.5" />İş ilanı açıklaması bulunamadı. AI analizi için iş ilanı açıklaması gereklidir.
+            <Icon name="alert" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('İş ilanı açıklaması bulunamadı. AI analizi için iş ilanı açıklaması gereklidir.', 'No job description. AI analysis needs one.')}
           </p>
           <Link 
             to={`/applications/${id}/edit`}
             className="inline-block px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-lg transition-colors"
           >
-            <Icon name="edit" className="w-[1.1em] h-[1.1em] mr-1.5" />İş İlanı Ekle
+            <Icon name="edit" className="w-[1.1em] h-[1.1em] mr-1.5" />{tx('İş İlanı Ekle', 'Add Job Description')}
           </Link>
         </div>
       )}
@@ -211,7 +214,7 @@ export const ApplicationDetail = () => {
       <div className="text-center">
         <Link to="/applications">
           <button className="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors font-medium">
-            ← Başvurulara Dön
+            {tx('← Başvurulara Dön', '← Back to Applications')}
           </button>
         </Link>
       </div>
