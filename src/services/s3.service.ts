@@ -4,6 +4,7 @@ import { lookup } from 'mime-types';
 import { writeFile, unlink, readdir, readFile } from 'fs/promises';
 import { join } from 'path';
 import { existsSync, mkdirSync } from 'fs';
+import { pool } from '../config/database';
 const isS3Configured = !!(
   process.env.AWS_ACCESS_KEY_ID &&
   process.env.AWS_SECRET_ACCESS_KEY &&
@@ -64,6 +65,12 @@ export class S3Service {
         const localFileName = `${timestamp}-${sanitizedFileName}`;
         const localPath = join(userFolder, localFileName);
         await writeFile(localPath, buffer);
+        // The disk is wiped on every restart, so keep a copy in the database too
+        try {
+          await pool.query('INSERT INTO file_blobs (storage_key, data) VALUES ($1, $2)', [localPath, buffer]);
+        } catch (error) {
+          console.error('Could not keep a database copy of the file:', error);
+        }
         const baseUrl = process.env.NODE_ENV === 'production' 
           ? (process.env.BACKEND_URL || 'http://localhost:8080')
           : `http://localhost:${process.env.PORT || 8080}`;
@@ -112,6 +119,11 @@ export class S3Service {
       } else {
         if (existsSync(key)) {
           await unlink(key);
+        }
+        try {
+          await pool.query('DELETE FROM file_blobs WHERE storage_key = $1', [key]);
+        } catch (error) {
+          console.error('Could not delete the database copy of the file:', error);
         }
       }
     } catch (error) {
@@ -166,7 +178,21 @@ export class S3Service {
       if (error?.code === 'ENOENT' && process.env.NODE_ENV === 'production') {
         console.error('File not found (Railway/ephemeral filesystem?). Configure AWS S3 or use Railway Volumes for uploads.');
       }
+      if (error?.code === 'ENOENT') {
+        const copy = await this.getStoredCopy(key);
+        if (copy) return copy;
+        throw new Error('CV file not found on the server. Please upload the CV again.');
+      }
       throw error;
+    }
+  }
+  static async getStoredCopy(key: string): Promise<Buffer | null> {
+    try {
+      const result = await pool.query('SELECT data FROM file_blobs WHERE storage_key = $1', [key]);
+      return result.rows[0]?.data ?? null;
+    } catch (error) {
+      console.error('Could not read the database copy of the file:', error);
+      return null;
     }
   }
   static isConfigured(): boolean {

@@ -75,14 +75,19 @@ export class CoverLetterService {
         ? `KESİN KURALLAR:
 - Yalnızca CV'de yazan bilgileri kullan. CV'de olmayan deneyim, rakam, yüzde veya başarı UYDURMA.
 - Adayın adını ve soyadını CV'de yazdığı gibi harfi harfine yaz, harf ekleme veya çıkarma.
-- Düz metin yaz. Markdown kullanma (**, ##, * yok).`
+- Düz metin yaz. Markdown kullanma (**, ##, * yok).
+- [Tarih] veya [Şirket Adresi] gibi köşeli parantezli boşluk bırakma; bilmediğin bilgiyi hiç yazma.`
         : `STRICT RULES:
 - Use only facts written in the CV. Do NOT invent experience, numbers, percentages or achievements.
 - Copy the candidate's first and last name letter by letter as written in the CV.
-- Write plain text. No Markdown (no **, ## or *).`;
+- Write plain text. No Markdown (no **, ## or *).
+- Never leave placeholders such as [Date] or [Company Address]; omit what you do not know.`;
     const response = await AIService.chat(`${prompt}\n\n${rules}`);
     // The model sometimes adds Markdown bold anyway
-    return response.replace(/\*\*|^#{1,6}\s+/gm, '').trim();
+    return response
+      .replace(/\*\*|^#{1,6}\s+/gm, '')
+      .replace(/^[ \t]*\[[^\]\n]*\][ \t,]*\n/gm, '')
+      .trim();
   }
   private static buildPrompt(
     cvText: string,

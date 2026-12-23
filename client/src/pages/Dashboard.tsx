@@ -25,7 +25,6 @@ export const Dashboard = () => {
   }, []);
   const loadDashboard = async () => {
     try {
-      setLoading(true);
       const [statsRes, activityRes] = await Promise.all([
         dashboardApi.getStats(),
         dashboardApi.getActivity(),
@@ -222,7 +221,7 @@ export const Dashboard = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3">
-                      <h3 className="font-semibold text-gray-900 dark:text-white">{app.companyName}</h3>
+                      <h3 className="min-w-0 [overflow-wrap:anywhere] font-semibold text-gray-900 dark:text-white">{app.companyName}</h3>
                       <span className={`badge ${getStatusBadge(app.status)}`}>
                         {getStatusLabel(app.status)}
                       </span>
@@ -309,9 +308,9 @@ export const Dashboard = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center space-x-3">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">{app.companyName}</h3>
+                        <h3 className="min-w-0 [overflow-wrap:anywhere] font-semibold text-gray-900 dark:text-white">{app.companyName}</h3>
                         <span className={`badge ${getStatusBadge(app.status)}`}>
-                          {app.status}
+                          {getStatusLabel(app.status)}
                         </span>
                       </div>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{app.position}</p>
@@ -372,7 +371,7 @@ export const Dashboard = () => {
                       className="flex items-center justify-between p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all"
                     >
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">{app.companyName}</h3>
+                        <h3 className="min-w-0 [overflow-wrap:anywhere] font-semibold text-gray-900 dark:text-white">{app.companyName}</h3>
                         <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{app.position}</p>
                         <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
                           {new Date(app.applicationDate).toLocaleDateString(locale)}

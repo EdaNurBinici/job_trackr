@@ -1,4 +1,6 @@
-﻿import express, { Application } from 'express';
+﻿import { extname, join } from 'path';
+import { S3Service } from './services/s3.service';
+import express, { Application } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import passport from 'passport';
@@ -47,6 +49,12 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(passport.initialize());
 app.use('/uploads', express.static('uploads'));
+// Files missing from disk (after a restart) are served from their database copy
+app.use('/uploads', async (req, res, next) => {
+  const copy = await S3Service.getStoredCopy(join('uploads', req.path));
+  if (!copy) return next();
+  return res.type(extname(req.path) || 'application/octet-stream').send(copy);
+});
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });

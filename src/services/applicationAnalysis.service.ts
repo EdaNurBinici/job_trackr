@@ -52,7 +52,8 @@ export class ApplicationAnalysisService {
       applicationId,
       application.jobDescription
     );
-    if (existingAnalysis) {
+    const cachedLanguage = (existingAnalysis?.aiRawResponse as { language?: string })?.language ?? 'tr';
+    if (existingAnalysis && existingAnalysis.cvFileId === cvFileId && cachedLanguage === language) {
       console.log('✅ Cache hit: Returning existing analysis');
       return existingAnalysis;
     }
@@ -77,7 +78,7 @@ export class ApplicationAnalysisService {
       strengths: aiResult.strengths,
       gaps: aiResult.gaps,
       suggestions: aiResult.suggestions,
-      aiRawResponse: aiResult,
+      aiRawResponse: { ...aiResult, language },
     };
     const analysis = await ApplicationAnalysisModel.create(analysisData);
     return analysis;
@@ -96,7 +97,9 @@ export class ApplicationAnalysisService {
         messages: [
           {
             role: 'system',
-            content: `Sen uzman bir İK danışmanı ve kariyer koçusun. CV'leri iş ilanlarıyla karşılaştırarak doğru uyum skorları hesaplıyorsun. HER ZAMAN TÜRKÇE cevap ver.
+            content: language === 'en'
+              ? 'You are an expert HR consultant. You compare CVs with job postings and give accurate fit scores. cv_evidence must quote the CV directly (at least 5 words); leave out strengths without evidence. Be honest about gaps. ALWAYS answer in English.'
+              : `Sen uzman bir İK danışmanı ve kariyer koçusun. CV'leri iş ilanlarıyla karşılaştırarak doğru uyum skorları hesaplıyorsun. HER ZAMAN TÜRKÇE cevap ver.
 KRİTİK KURALLAR:
 1. cv_evidence alanında CV'den DOĞRUDAN alıntı yap (minimum 5 kelime)
 2. CV'de kanıt bulamazsan o güçlü yönü strengths listesine ekleme

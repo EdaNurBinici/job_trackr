@@ -85,6 +85,13 @@ export const ApplicationForm = () => {
       if (formData.reminderDate) {
         submitData.reminderDate = formData.reminderDate;
       }
+      // When editing, an emptied field must be sent so the old value is removed
+      if (isEdit) {
+        submitData.location = formData.location.trim();
+        submitData.jobDescription = formData.jobDescription.trim();
+        submitData.notes = formData.notes.trim();
+        submitData.reminderDate = formData.reminderDate || null;
+      }
       // null clears a previously selected CV
       submitData.cvFileId = formData.cvFileId || null;
 

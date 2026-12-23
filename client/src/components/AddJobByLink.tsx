@@ -29,7 +29,7 @@ export default function AddJobByLink() {
       const url = new URL(jobUrl.trim());
       if (url.hostname.includes('linkedin.com')) {
         const pathParts = url.pathname.split('/');
-        const titleIndex = pathParts.findIndex(part => part === 'jobs' || part === 'view');
+        const titleIndex = pathParts.indexOf('view');
         if (titleIndex > 0 && pathParts[titleIndex + 1]) {
           extractedTitle = decodeURIComponent(pathParts[titleIndex + 1])
             .replace(/-/g, ' ')
