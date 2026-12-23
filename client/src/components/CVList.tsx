@@ -56,6 +56,21 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
       setError(err.response?.data?.error?.message || 'CV silinemedi');
     }
   };
+  const handleDeleteAll = async () => {
+    if (!confirm(`${cvFiles.length} CV'nin tamamı kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misiniz?`)) {
+      return;
+    }
+    setError('');
+    setSuccess('');
+    const results = await Promise.allSettled(cvFiles.map((cv) => api.delete(`/cv/${cv.id}`)));
+    const failed = results.filter((r) => r.status === 'rejected').length;
+    await loadCVs();
+    if (failed) {
+      setError(`${failed} CV silinemedi, tekrar deneyin`);
+    } else {
+      setSuccess('Tüm CV\'ler silindi');
+    }
+  };
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return bytes + ' B';
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
@@ -98,6 +113,16 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
           Yüklü CV'ler ({cvFiles.length})
         </h3>
+        <div className="flex gap-2">
+        {cvFiles.length > 0 && (
+          <button
+            onClick={handleDeleteAll}
+            className="px-4 py-2 border border-red-300 dark:border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg text-sm font-medium transition-colors flex items-center space-x-2"
+          >
+            <span><Icon name="trash" /></span>
+            <span>Tüm CV'leri Sil</span>
+          </button>
+        )}
         <button
           onClick={loadCVs}
           className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center space-x-2"
@@ -105,6 +130,7 @@ export default function CVList({ onRefresh, refreshTrigger }: CVListProps) {
           <span><Icon name="refresh" /></span>
           <span>Yenile</span>
         </button>
+        </div>
       </div>
       {}
       {cvFiles.length === 0 ? (
